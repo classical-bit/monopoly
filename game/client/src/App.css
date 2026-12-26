@@ -23,15 +23,9 @@
 .brand-icon {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 0.95rem;
-  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+  border-radius: 6px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .topbar-meta {

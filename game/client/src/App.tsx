@@ -85,6 +85,59 @@ const PIP_POSITIONS: Record<number, Array<[number, number]>> = {
   ],
 };
 
+function BrandIcon() {
+  return (
+    <svg
+      className="brand-icon"
+      viewBox="0 0 64 64"
+      width="28"
+      height="28"
+      aria-hidden="true"
+    >
+      <rect width="64" height="64" rx="12" fill="#111111" />
+      <rect
+        x="10"
+        y="10"
+        width="44"
+        height="44"
+        rx="5"
+        fill="none"
+        stroke="#F5F4F0"
+        strokeWidth="2.5"
+      />
+      <g stroke="#F5F4F0" strokeWidth="2" opacity="0.42">
+        <line x1="21" y1="10" x2="21" y2="16" />
+        <line x1="32" y1="10" x2="32" y2="16" />
+        <line x1="43" y1="10" x2="43" y2="16" />
+        <line x1="21" y1="48" x2="21" y2="54" />
+        <line x1="32" y1="48" x2="32" y2="54" />
+        <line x1="43" y1="48" x2="43" y2="54" />
+        <line x1="10" y1="21" x2="16" y2="21" />
+        <line x1="10" y1="32" x2="16" y2="32" />
+        <line x1="10" y1="43" x2="16" y2="43" />
+        <line x1="48" y1="21" x2="54" y2="21" />
+        <line x1="48" y1="32" x2="54" y2="32" />
+        <line x1="48" y1="43" x2="54" y2="43" />
+      </g>
+      <rect
+        x="21"
+        y="21"
+        width="22"
+        height="22"
+        rx="4"
+        fill="none"
+        stroke="#F5F4F0"
+        strokeWidth="2.2"
+      />
+      <circle cx="27" cy="27" r="2.1" fill="#F5F4F0" />
+      <circle cx="37" cy="27" r="2.1" fill="#F5F4F0" />
+      <circle cx="32" cy="32" r="2.1" fill="#F5F4F0" opacity="0.48" />
+      <circle cx="27" cy="37" r="2.1" fill="#F5F4F0" />
+      <circle cx="37" cy="37" r="2.1" fill="#F5F4F0" />
+    </svg>
+  );
+}
+
 function DieFace({ value }: { value: number }) {
   const pips = PIP_POSITIONS[value];
   if (!pips) {
@@ -261,7 +314,7 @@ export default function App() {
       <div className="join-page">
         <header className="topbar">
           <div className="brand">
-            <span className="brand-icon">M</span>
+            <BrandIcon />
             <span>Monopoly Online</span>
           </div>
           <div className="topbar-meta">
@@ -325,7 +378,7 @@ export default function App() {
     <div className="game-shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-icon">M</span>
+          <BrandIcon />
           <span>Monopoly Online</span>
         </div>
         <div className="topbar-meta">
