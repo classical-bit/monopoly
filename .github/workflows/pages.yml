@@ -29,6 +29,8 @@ jobs:
           cache-dependency-path: game/client/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Include banker companion app
+        run: cp -r ../../banker dist/banker
       - uses: actions/upload-pages-artifact@v3
         with:
           path: game/client/dist

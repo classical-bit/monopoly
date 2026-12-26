@@ -414,6 +414,9 @@ export default function App() {
           </div>
           <div className="topbar-meta">
             <span className="mode-pill">Classic</span>
+            <a href="./banker/" className="banker-link">
+              Banker ↗
+            </a>
           </div>
         </header>
 
@@ -487,6 +490,9 @@ export default function App() {
           <span className={`mode-pill ${demoMode ? "mode-pill-demo" : ""}`}>
             {demoMode ? "Demo" : "Classic"}
           </span>
+          <a href="./banker/" className="banker-link">
+            Banker ↗
+          </a>
           {gameState && <span className="room-pill">{gameState.game_id}</span>}
           {demoMode && (
             <button type="button" className="exit-demo-btn" onClick={exitDemo}>
