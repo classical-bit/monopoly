@@ -46,6 +46,45 @@
   border: 1px solid #c7d2fe;
 }
 
+.mode-pill-demo {
+  background: #111111;
+  color: #f5f4f0;
+  border-color: #111111;
+}
+
+.exit-demo-btn {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #cbd5e1;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.exit-demo-btn:hover {
+  background: #f1f5f9;
+}
+
+.demo-button {
+  width: 100%;
+  padding: 0.72rem 1rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.demo-button:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
 .room-pill {
   font-size: 0.72rem;
   font-weight: 700;

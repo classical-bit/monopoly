@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  DEMO_PLAYER_ID,
+  createDemoGame,
+  stepDemoGame,
+} from "./demoEngine";
 import "./App.css";
 
 interface Player {
@@ -223,6 +228,7 @@ export default function App() {
     () => sessionStorage.getItem("monopoly_game_player_name") || "Guest"
   );
   const [joined, setJoined] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ws = useRef<WebSocket | null>(null);
 
@@ -282,7 +288,43 @@ export default function App() {
     [playerId, playerName, pushLog]
   );
 
+  const activePlayerId = demoMode ? DEMO_PLAYER_ID : playerId;
+
+  const startDemo = useCallback(
+    (nameOverride?: string) => {
+      if (ws.current) {
+        ws.current.close();
+        ws.current = null;
+      }
+      const initial = createDemoGame(nameOverride ?? playerName);
+      logSeq.current = 0;
+      lastSeenMessage.current = initial.last_message;
+      setActivityLog([
+        { id: 0, text: initial.last_message, color: PLAYER_COLORS[0] },
+      ]);
+      setError(null);
+      setDemoMode(true);
+      setGameState(initial);
+      setJoined(true);
+    },
+    [playerName]
+  );
+
+  const exitDemo = useCallback(() => {
+    setDemoMode(false);
+    setJoined(false);
+    setGameState(null);
+    setActivityLog([]);
+    lastSeenMessage.current = "";
+    setError(null);
+  }, []);
+
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "1") {
+      startDemo();
+      return;
+    }
     if (sessionStorage.getItem("monopoly_game_player_id")) {
       connectToRoom();
     }
@@ -291,9 +333,56 @@ export default function App() {
         ws.current.close();
       }
     };
-    // Only attempt auto-reconnect once on mount
+    // Only attempt auto-reconnect or demo launch once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Automatically log state messages when in demo mode
+  useEffect(() => {
+    if (!demoMode || !gameState) return;
+    if (
+      gameState.last_message &&
+      gameState.last_message !== lastSeenMessage.current
+    ) {
+      lastSeenMessage.current = gameState.last_message;
+      const activeColor =
+        PLAYER_COLORS[gameState.current_turn % PLAYER_COLORS.length] ||
+        "#6366F1";
+      pushLog(gameState.last_message, activeColor);
+    }
+  }, [demoMode, gameState, pushLog]);
+
+  // Run simple AI turns for Maya & Alex in demo mode
+  useEffect(() => {
+    if (!demoMode || !gameState) return;
+    const active = gameState.players[gameState.current_turn];
+    if (!active || active.id === DEMO_PLAYER_ID) return;
+
+    const timer = window.setTimeout(() => {
+      setGameState((prev) => {
+        if (!prev) return prev;
+        const curr = prev.players[prev.current_turn];
+        if (!curr || curr.id === DEMO_PLAYER_ID) return prev;
+
+        if (!prev.has_rolled) {
+          return stepDemoGame(prev, curr.id, "ROLL_DICE");
+        }
+        const tile = prev.board[curr.position];
+        if (
+          tile &&
+          tile.price > 0 &&
+          !tile.owner &&
+          curr.balance >= tile.price &&
+          curr.balance - tile.price >= 150
+        ) {
+          return stepDemoGame(prev, curr.id, "BUY_PROPERTY");
+        }
+        return stepDemoGame(prev, curr.id, "END_TURN");
+      });
+    }, 900);
+
+    return () => window.clearTimeout(timer);
+  }, [demoMode, gameState]);
 
   useEffect(() => {
     if (feedRef.current) {
@@ -302,6 +391,12 @@ export default function App() {
   }, [activityLog]);
 
   const sendAction = (action: string) => {
+    if (demoMode) {
+      setGameState((prev) =>
+        prev ? stepDemoGame(prev, DEMO_PLAYER_ID, action) : prev
+      );
+      return;
+    }
     if (ws.current && ws.current.readyState === WebSocket.OPEN) {
       ws.current.send(JSON.stringify({ action, player_id: playerId }));
     } else {
@@ -347,6 +442,13 @@ export default function App() {
               <button type="submit" className="join-button">
                 Play Now →
               </button>
+              <button
+                type="button"
+                className="demo-button"
+                onClick={() => startDemo()}
+              >
+                Try Solo Demo (vs Bots)
+              </button>
             </form>
           </div>
         </div>
@@ -356,7 +458,7 @@ export default function App() {
 
   const players = gameState?.players ?? [];
   const activePlayer = gameState ? players[gameState.current_turn] : undefined;
-  const isMyTurn = activePlayer?.id === playerId;
+  const isMyTurn = activePlayer?.id === activePlayerId;
   const playerColorMap = new Map(
     players.map((p, idx) => [p.id, PLAYER_COLORS[idx % PLAYER_COLORS.length]])
   );
@@ -382,8 +484,15 @@ export default function App() {
           <span>Monopoly Online</span>
         </div>
         <div className="topbar-meta">
-          <span className="mode-pill">Classic</span>
+          <span className={`mode-pill ${demoMode ? "mode-pill-demo" : ""}`}>
+            {demoMode ? "Demo" : "Classic"}
+          </span>
           {gameState && <span className="room-pill">{gameState.game_id}</span>}
+          {demoMode && (
+            <button type="button" className="exit-demo-btn" onClick={exitDemo}>
+              Exit Demo
+            </button>
+          )}
         </div>
       </header>
 
@@ -415,7 +524,7 @@ export default function App() {
                             style={{ ["--tok" as string]: color }}
                           />
                           <span className="player-name">{p.name}</span>
-                          {p.id === playerId && (
+                          {p.id === activePlayerId && (
                             <span className="player-you">(you)</span>
                           )}
                         </div>
