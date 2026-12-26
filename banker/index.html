@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-theme="0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monopoly Banker</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+          <rect class="icon-bg" width="64" height="64" rx="12" />
+          <rect class="icon-stroke" x="10" y="10" width="44" height="44" rx="5" fill="none" stroke-width="2.5" />
+          <text class="icon-fg" x="32" y="34" font-family="ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="26" font-weight="700" text-anchor="middle" dominant-baseline="central">$</text>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">Monopoly Banker</span>
+          <span class="brand-sub">Digital ledger for physical games</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" title="Toggle theme (0/1)">
+          <span id="theme-label">0 · Light</span>
+        </button>
+        <button id="new-game-btn" class="btn btn-ghost btn-sm hidden" type="button">
+          New Game
+        </button>
+      </div>
+    </header>
+
+    <!-- Setup Screen -->
+    <main id="setup-view" class="setup-wrap">
+      <section class="card setup-card">
+        <div class="eyebrow">Table Setup · Local &amp; Offline</div>
+        <h1>Start a new bank</h1>
+        <p class="muted">
+          Add the players around your physical board. Balances and history save automatically in this browser.
+        </p>
+
+        <div class="setup-grid">
+          <label class="field">
+            <span>Starting Cash</span>
+            <input id="starting-cash" type="number" min="100" step="50" value="1500" />
+          </label>
+          <label class="field">
+            <span>GO Salary</span>
+            <input id="go-salary" type="number" min="50" step="50" value="200" />
+          </label>
+        </div>
+
+        <label class="toggle-row">
+          <input id="free-parking-toggle" type="checkbox" />
+          <span>Enable Free Parking pot (house rule)</span>
+        </label>
+
+        <div class="divider"></div>
+
+        <div class="section-head">
+          <span class="section-label">Players (2–8)</span>
+          <button id="add-player-btn" class="btn btn-ghost btn-sm" type="button">+ Add player</button>
+        </div>
+
+        <div id="setup-players" class="setup-players"></div>
+
+        <p id="setup-error" class="error-text hidden"></p>
+
+        <button id="start-game-btn" class="btn btn-primary btn-block" type="button">
+          Open the Bank →
+        </button>
+      </section>
+    </main>
+
+    <!-- Active Banker Dashboard -->
+    <main id="bank-view" class="bank-wrap hidden">
+      <section class="bank-main">
+        <!-- Player Cards -->
+        <div class="section-head">
+          <span class="section-label">Balances</span>
+          <button id="add-late-player-btn" class="btn btn-ghost btn-sm" type="button">+ Player</button>
+        </div>
+        <div id="player-grid" class="player-grid"></div>
+
+        <!-- Free Parking Pot (shown when enabled) -->
+        <div id="pot-card" class="card pot-card hidden">
+          <div>
+            <div class="section-label">Free Parking Pot</div>
+            <div id="pot-balance" class="pot-balance">$0</div>
+          </div>
+          <div class="pot-actions">
+            <select id="pot-claim-select" class="select-sm" aria-label="Player to claim Free Parking pot"></select>
+            <button id="pot-claim-btn" class="btn btn-primary btn-sm" type="button">Claim Pot</button>
+          </div>
+        </div>
+
+        <!-- Transfer Panel -->
+        <section class="card transfer-card">
+          <div class="section-head">
+            <span class="section-label">Transfer Money</span>
+            <button id="swap-btn" class="btn btn-ghost btn-sm" type="button" title="Swap From and To">⇅ Swap</button>
+          </div>
+
+          <form id="transfer-form" class="transfer-form">
+            <div class="transfer-row">
+              <label class="field">
+                <span>From</span>
+                <select id="from-select"></select>
+              </label>
+              <label class="field">
+                <span>To</span>
+                <select id="to-select"></select>
+              </label>
+              <label class="field">
+                <span>Amount ($)</span>
+                <input id="amount-input" type="number" min="1" step="1" placeholder="200" inputmode="numeric" />
+              </label>
+            </div>
+
+            <div class="preset-row" aria-label="Quick amounts">
+              <button type="button" class="chip" data-amount="10">$10</button>
+              <button type="button" class="chip" data-amount="20">$20</button>
+              <button type="button" class="chip" data-amount="50">$50</button>
+              <button type="button" class="chip" data-amount="100">$100</button>
+              <button type="button" class="chip" data-amount="200">$200</button>
+              <button type="button" class="chip" data-amount="500">$500</button>
+            </div>
+
+            <div class="transfer-footer">
+              <input id="note-input" type="text" maxlength="40" placeholder="Optional note (e.g. Boardwalk rent, Tax)" />
+              <button type="submit" class="btn btn-primary">Send Payment</button>
+            </div>
+
+            <p id="transfer-error" class="error-text hidden"></p>
+          </form>
+        </section>
+      </section>
+
+      <!-- Transaction Ledger -->
+      <aside class="card ledger-card">
+        <div class="section-head">
+          <span class="section-label">Ledger</span>
+          <button id="undo-btn" class="btn btn-ghost btn-sm" type="button" disabled>Undo</button>
+        </div>
+        <div id="ledger-list" class="ledger-list"></div>
+      </aside>
+    </main>
+
+    <!-- Minimal Add Late Player Dialog -->
+    <dialog id="late-player-dialog" class="dialog">
+      <form method="dialog" id="late-player-form" class="dialog-body">
+        <h3>Add player to game</h3>
+        <label class="field">
+          <span>Name</span>
+          <input id="late-player-name" type="text" maxlength="20" placeholder="e.g. Jordan" required />
+        </label>
+        <div class="dialog-actions">
+          <button value="cancel" class="btn btn-ghost" type="button" id="late-cancel-btn">Cancel</button>
+          <button value="submit" class="btn btn-primary" type="submit">Add</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
