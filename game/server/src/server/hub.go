@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/classical-bit/monopoly/internal/engine"
+	"github.com/classical-bit/monopoly/src/engine"
 	"github.com/gorilla/websocket"
 )
 
@@ -92,13 +92,18 @@ func (h *GameHub) HandleWS(w http.ResponseWriter, r *http.Request) {
 		h.mu.Unlock()
 	}()
 
-	// Initial State broadcast
+	// Initial State broadcast to everyone in the room so existing players see new joiners
+	h.mu.Lock()
 	initialState, err := json.Marshal(h.GameStates[roomID])
 	if err != nil {
+		h.mu.Unlock()
 		log.Println("Marshal err:", err)
 		return
 	}
-	conn.WriteMessage(websocket.TextMessage, initialState)
+	for _, client := range h.Clients[roomID] {
+		client.WriteMessage(websocket.TextMessage, initialState)
+	}
+	h.mu.Unlock()
 
 	// Event loop
 	for {
@@ -119,15 +124,21 @@ func (h *GameHub) HandleWS(w http.ResponseWriter, r *http.Request) {
 		updatedState, err := game.ExecuteTurn(msg.PlayerID, msg.Action)
 		h.mu.Unlock()
 
-		if err == nil {
-			h.Broadcast(roomID, updatedState)
+		if err != nil {
+			if errPayload, mErr := json.Marshal(map[string]string{"error": err.Error()}); mErr == nil {
+				h.mu.Lock()
+				conn.WriteMessage(websocket.TextMessage, errPayload)
+				h.mu.Unlock()
+			}
+			continue
 		}
+		h.Broadcast(roomID, updatedState)
 	}
 }
 
 func (h *GameHub) Broadcast(roomID string, payload []byte) {
-	h.mu.RLock()
-	defer h.mu.RUnlock()
+	h.mu.Lock()
+	defer h.mu.Unlock()
 	for _, client := range h.Clients[roomID] {
 		client.WriteMessage(websocket.TextMessage, payload)
 	}
