@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/classical-bit/monopoly/internal/server"
+	"github.com/classical-bit/monopoly/src/server"
 )
 
 func main() {
